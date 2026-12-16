@@ -73,6 +73,10 @@ export const defaultConfig: AiConfig = {
                     apiKey: "",
                     models: [
                         { name: "gpt-image-2.5-flare", capability: "image", scriptId: "toapi-image" },
+                        { name: "seedance-2-5", capability: "video", scriptId: "toapi-video" },
+                        { name: "seedance-2", capability: "video", scriptId: "toapi-video" },
+                        { name: "seedance-2-5-flash", capability: "video", scriptId: "toapi-video" },
+                        { name: "seedance-2-mini", capability: "video", scriptId: "toapi-video" },
                         { name: "seedance-2.5-ext", capability: "video", scriptId: "toapi-video" },
                     ],
                 },

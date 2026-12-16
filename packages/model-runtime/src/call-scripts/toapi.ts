@@ -52,7 +52,7 @@ return await utils.poll(
         "toapi-video",
         "ToAPI 协议视频",
         "/v1/videos",
-        "POST {root}/generations + 轮询 {root}/generations/{id}\n本地参考图与参考视频自动经对象存储（COS）转为公开链接。",
+        "POST {root}/generations + 轮询 {root}/generations/{id}\n本地参考图与参考视频自动经对象存储（COS）转为公开链接；自动适配 Seedance 2.x 的 image_role_mode 与分辨率。",
         { logo: "/icons/openai.svg", invertInDark: true },
         {
             query: String.raw`if (taskId) {
@@ -63,7 +63,7 @@ return await utils.poll(
         headers,
     });
     if (state.status === "completed") {
-        const url = state.result?.data?.[0]?.url || state.result?.url || state.video?.url;
+        const url = state.result?.data?.[0]?.url || state.result?.url || state.video?.url || state.metadata?.url;
         if (url) {
             return {
                 status: "completed",
@@ -77,18 +77,32 @@ return await utils.poll(
     return { status: "failed", message: state.error?.message || state.message };
 }`,
             create: String.raw`const endpoint = root + "/generations";
+const rawRes = String(options.resolution || "720p").toLowerCase();
+let resolution = /^\d+$/.test(rawRes) ? rawRes + "p" : rawRes;
+if (model.includes("ext") && resolution === "480p") {
+    resolution = "720p";
+}
 const body = {
     model,
     prompt,
     duration: Number(options.seconds) || 5,
     aspect_ratio: options.ratio || "16:9",
-    resolution: options.resolution || "720p",
+    resolution,
 };
 if (images.length) {
     body.image_urls = await Promise.all(images.map((src) => utils.toPublicUrl(src)));
 }
 if (videos.length) {
     body.video_urls = await Promise.all(videos.map((src) => utils.toPublicUrl(src)));
+}
+if (model.toLowerCase().includes("seedance")) {
+    if (videos.length || options.mode === "reference") {
+        body.metadata = { image_role_mode: "reference" };
+    } else if (images.length >= 2) {
+        body.metadata = { image_role_mode: "first_last_frame" };
+    } else if (images.length === 1) {
+        body.metadata = { image_role_mode: "first_frame" };
+    }
 }
 const created = await utils.request({
     method: "post",

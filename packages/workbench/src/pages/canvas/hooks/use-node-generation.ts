@@ -48,7 +48,10 @@ const NODE_STATUS_ERROR = "error" as const;
 
 function generationErrorMessage(error: unknown) {
     console.error("[canvas] node generation", error);
-    return error instanceof ModelExecutionError ? error.message : getPluginErrorMessage(error);
+    if (error instanceof ModelExecutionError) return error.message;
+    if (error instanceof PluginError) return getPluginErrorMessage(error);
+    if (error instanceof Error && error.message) return error.message;
+    return getPluginErrorMessage(error);
 }
 
 function applyGeneratedVideo(item: CanvasNodeData, video: UploadedFile, extra: CanvasNodeData["metadata"] = {}): CanvasNodeData {
