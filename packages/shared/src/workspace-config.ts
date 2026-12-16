@@ -14,7 +14,15 @@ export const workspaceConfigSchema = z.object({ syncConnections: connections, ob
 export type WorkspaceConfig = z.infer<typeof workspaceConfigSchema>;
 export const defaultWorkspaceConfig: WorkspaceConfig = {
     syncConnections: {},
-    objectStorage: { endpoint: "", region: "", bucket: "", accessKeyId: "", secretAccessKey: "", publicBaseUrl: "", forcePathStyle: true },
+    objectStorage: {
+        endpoint: "https://cos.ap-guangzhou.myqcloud.com",
+        region: "ap-guangzhou",
+        bucket: "canvas-ref-1486267453",
+        accessKeyId: "",
+        secretAccessKey: "",
+        publicBaseUrl: "https://canvas-ref-1486267453.cos.ap-guangzhou.myqcloud.com",
+        forcePathStyle: false,
+    },
 };
 
 // 对象存储延用其原有物理位置。没有配置过同步传输的工作区只读取该字段。

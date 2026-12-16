@@ -60,7 +60,25 @@ export const defaultConfig: AiConfig = {
     channelMode: "local",
     baseUrl: OPENAI_BASE_URL,
     apiKey: "",
-    channels: [{ id: "default", name: "默认渠道", baseUrl: "", groups: [] }],
+    channels: [
+        { id: "default", name: "默认渠道", baseUrl: "", groups: [] },
+        {
+            id: "toapi",
+            name: "ToAPI",
+            baseUrl: "https://toapis.cn/v1",
+            groups: [
+                {
+                    id: "toapi-default",
+                    name: "默认分组",
+                    apiKey: "",
+                    models: [
+                        { name: "gpt-image-2.5-flare", capability: "image", scriptId: "toapi-image" },
+                        { name: "seedance-2.5-ext", capability: "video", scriptId: "toapi-video" },
+                    ],
+                },
+            ],
+        },
+    ],
     model: "",
     imageModel: "",
     videoModel: "",
