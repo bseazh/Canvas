@@ -71,7 +71,7 @@ return await utils.poll(
             };
         }
     }
-    if (["queued", "pending", "in_progress", "processing"].includes(state.status)) {
+    if (["", "queued", "pending", "in_progress", "processing"].includes(state.status || "")) {
         return { status: "pending" };
     }
     return { status: "failed", message: state.error?.message || state.message };
@@ -79,7 +79,7 @@ return await utils.poll(
             create: String.raw`const endpoint = root + "/generations";
 const rawRes = String(options.resolution || "720p").toLowerCase();
 let resolution = /^\d+$/.test(rawRes) ? rawRes + "p" : rawRes;
-if (model.includes("ext") && resolution === "480p") {
+if ((model.includes("ext") || model.toLowerCase().includes("kling")) && resolution === "480p") {
     resolution = "720p";
 }
 const body = {
