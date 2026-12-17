@@ -79,7 +79,10 @@ return await utils.poll(
             create: String.raw`const endpoint = root + "/generations";
 const rawRes = String(options.resolution || "720p").toLowerCase();
 let resolution = /^\d+$/.test(rawRes) ? rawRes + "p" : rawRes;
-if ((model.includes("ext") || model.toLowerCase().includes("kling")) && resolution === "480p") {
+const lowerModel = model.toLowerCase();
+if (lowerModel.includes("magi-2")) {
+    resolution = "1080p";
+} else if ((lowerModel.includes("ext") || lowerModel.includes("kling") || lowerModel.includes("viduq4")) && resolution === "480p") {
     resolution = "720p";
 }
 const body = {
@@ -95,7 +98,9 @@ if (images.length) {
 if (videos.length) {
     body.video_urls = await Promise.all(videos.map((src) => utils.toPublicUrl(src)));
 }
-if (model.toLowerCase().includes("seedance")) {
+if (lowerModel.includes("magi-2")) {
+    body.video_generation_mode = (images.length || videos.length) ? "reference_to_video" : "text_to_video";
+} else if (lowerModel.includes("seedance")) {
     if (videos.length || options.mode === "reference") {
         body.metadata = { image_role_mode: "reference" };
     } else if (images.length >= 2) {

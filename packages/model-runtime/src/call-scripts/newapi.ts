@@ -44,9 +44,14 @@ const body = {
     model,
     prompt,
     seconds: Number(options.seconds) || 5,
-    size: options.size || "1280x720",
     metadata,
 };
+const isSeedance25 = model.toLowerCase().includes("seedance-2-5");
+if (!isSeedance25 || !images.length) {
+    body.size = options.size || "1280x720";
+} else {
+    metadata.ratio = "adaptive";
+}
 if (images.length) {
     const imageUrls = await Promise.all(images.map((src) => utils.toPublicUrl(src)));
     if (imageUrls.length === 1 && !videos.length && options.mode !== "reference") {
